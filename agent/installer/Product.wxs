@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product Id="*" Name="NexKhad Agent" Language="1033" Version="2.1.0" Manufacturer="NexKhad Enterprise" UpgradeCode="c5b8a0d1-1234-4567-8901-abcdef123456">
+    <Package InstallerVersion="200" Compressed="yes" InstallScope="perMachine" />
+
+    <MajorUpgrade DowngradeErrorMessage="A newer version of [ProductName] is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <!-- Property for Server URL default -->
+    <Property Id="SERVERURL" Value="http://localhost:3000" />
+    
+    <Feature Id="ProductFeature" Title="NexKhad Agent" Level="1">
+      <ComponentGroupRef Id="ProductComponents" />
+    </Feature>
+  </Product>
+
+  <Fragment>
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="ProgramFilesFolder">
+        <Directory Id="INSTALLFOLDER" Name="NexKhad">
+            <Directory Id="AGENTFOLDER" Name="Agent" />
+        </Directory>
+      </Directory>
+    </Directory>
+  </Fragment>
+
+  <Fragment>
+    <ComponentGroup Id="ProductComponents" Directory="AGENTFOLDER">
+      <Component Id="AgentScript" Guid="d6c9b1e2-2345-6789-0123-bcdef4567890">
+        <File Id="NexKhadAgentPS1" Source="..\NexKhadAgent.ps1" KeyPath="yes" />
+      </Component>
+    </ComponentGroup>
+  </Fragment>
+  
+  <!-- Custom Action to Configure/Install Agent -->
+  <!-- 
+       We need to run the agent script with -Install -ServerURL [SERVERURL] 
+       This serves as the registration and service creation step.
+  -->
+  <Fragment>
+    <CustomAction Id="RunAgentInstall" 
+                  Directory="AGENTFOLDER" 
+                  ExeCommand="powershell.exe -ExecutionPolicy Bypass -File &quot;[AGENTFOLDER]NexKhadAgent.ps1&quot; -Install -ServerURL &quot;[SERVERURL]&quot;" 
+                  Execute="deferred" 
+                  Return="check" 
+                  Impersonate="no" />
+
+    <InstallExecuteSequence>
+      <Custom Action="RunAgentInstall" After="InstallFiles">NOT Installed</Custom>
+    </InstallExecuteSequence>
+  </Fragment>
+</Wix>

@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="NexKhad Enterprise - Multi-PC Security Monitoring">
+    <title>NexKhad Enterprise | 5000+ PC Management</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Enterprise Dashboard Additions */
+        .enterprise-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        
+        .stat-box {
+            background: var(--white);
+            padding: 20px 24px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            text-align: center;
+        }
+        
+        .stat-box h4 {
+            font-size: 11px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+        
+        .stat-box .number {
+            font-size: 36px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+        
+        .stat-box .number.green { color: var(--success); }
+        .stat-box .number.red { color: var(--error); }
+        .stat-box .number.orange { color: var(--warning); }
+        
+        .search-filters {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+            padding: 16px;
+            background: var(--lighter);
+            border-radius: 6px;
+        }
+        
+        .search-filters input,
+        .search-filters select {
+            padding: 10px 16px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            font-size: 13px;
+            background: var(--white);
+        }
+        
+        .search-filters input {
+            min-width: 250px;
+        }
+        
+        .search-filters input:focus,
+        .search-filters select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            margin-top: 20px;
+        }
+        
+        .pagination button {
+            padding: 8px 16px;
+            border: 1px solid var(--border);
+            background: var(--white);
+            cursor: pointer;
+            border-radius: 4px;
+            font-size: 13px;
+        }
+        
+        .pagination button:hover {
+            background: var(--lighter);
+        }
+        
+        .pagination button.active {
+            background: var(--primary);
+            color: var(--white);
+            border-color: var(--primary);
+        }
+        
+        .pagination button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .pagination span {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+        
+        .pc-row {
+            cursor: pointer;
+        }
+        
+        .pc-row:hover {
+            background: var(--lighter);
+        }
+        
+        .pc-row.selected {
+            background: rgba(26, 26, 26, 0.05);
+        }
+        
+        .checkbox-cell {
+            width: 40px;
+        }
+        
+        .bulk-actions {
+            display: none;
+            gap: 12px;
+            align-items: center;
+            padding: 12px 16px;
+            background: var(--primary);
+            color: var(--white);
+            border-radius: 6px;
+            margin-bottom: 16px;
+        }
+        
+        .bulk-actions.show {
+            display: flex;
+        }
+        
+        .bulk-actions span {
+            font-weight: 600;
+        }
+        
+        .bulk-actions button {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal.show {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: var(--white);
+            padding: 32px;
+            border-radius: 8px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .modal-header h3 {
+            font-size: 18px;
+        }
+        
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--text-secondary);
+        }
+        
+        .detail-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+        
+        .detail-item {
+            padding: 12px;
+            background: var(--lighter);
+            border-radius: 4px;
+        }
+        
+        .detail-item label {
+            font-size: 11px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            display: block;
+            margin-bottom: 4px;
+        }
+        
+        .detail-item span {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        
+        @media (max-width: 1200px) {
+            .stats-row {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .stats-row {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .search-filters {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .search-filters input,
+            .search-filters select {
+                min-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header enterprise-header">
+            <div class="header-content">
+                <h1>NEXKHAD ENTERPRISE</h1>
+                <p class="subtitle">Multi-PC Security Management</p>
+                <div id="serverTime" style="font-family: monospace; font-size: 14px; color: var(--text-primary); background: rgba(0,0,0,0.05); padding: 4px 8px; border-radius: 4px; margin-top: 8px; display: inline-block;">--:--:--</div>
+            </div>
+            <div class="header-info">
+                <div class="info-badge">
+                    <span class="label">Server:</span>
+                    <span class="value" id="serverHostname">Loading...</span>
+                </div>
+                <div class="info-badge alert-badge">
+                    <span class="label">Active Alerts:</span>
+                    <span class="value" id="alertCount">0</span>
+                </div>
+            </div>
+            <div class="header-status">
+                <span class="status-indicator" id="statusIndicator">MONITORING</span>
+                <p class="last-update" id="lastUpdate">Updated: --</p>
+            </div>
+        </header>
+
+        <!-- Stats Row -->
+        <div class="stats-row">
+            <div class="stat-box">
+                <h4>Total PCs</h4>
+                <div class="number" id="totalPCs">0</div>
+            </div>
+            <div class="stat-box">
+                <h4>Online</h4>
+                <div class="number green" id="onlinePCs">0</div>
+            </div>
+            <div class="stat-box">
+                <h4>Offline</h4>
+                <div class="number red" id="offlinePCs">0</div>
+            </div>
+            <div class="stat-box">
+                <h4>Critical Alerts</h4>
+                <div class="number red" id="criticalAlerts">0</div>
+            </div>
+            <div class="stat-box">
+                <h4>Active Threats</h4>
+                <div class="number orange" id="activeThreats">0</div>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab-btn active" onclick="showTab('pcs', this)">All PCs</button>
+            <button class="tab-btn" onclick="showTab('alerts', this)">Alerts</button>
+            <button class="tab-btn" onclick="showTab('software', this)">Software Inventory</button>
+            <button class="tab-btn" onclick="showTab('licenses', this)">License Manager</button>
+            <button class="tab-btn" onclick="showTab('threats', this)">Threats</button>
+            <button class="tab-btn" onclick="showTab('logs', this)">System Logs</button>
+            <button class="tab-btn" onclick="showTab('deploy', this)">Deploy Agent</button>
+        </div>
+
+        <!-- Tab Content -->
+        <div class="tab-content">
+            <!-- All PCs Tab -->
+            <div id="pcs-tab" class="tab-pane active">
+                <div class="section-header">
+                    <h2>Connected Systems</h2>
+                    <div>
+                        <button class="btn-refresh" onclick="exportPCs()">Export</button>
+                        <button class="btn-refresh" onclick="loadPCs()">Refresh</button>
+                    </div>
+                </div>
+
+                <!-- Search & Filters -->
+                <div class="search-filters">
+                    <input type="text" id="searchInput" placeholder="Search by hostname, IP, username..." onkeyup="handleSearch(event)">
+                    <select id="statusFilter" onchange="loadPCs()">
+                        <option value="">All Status</option>
+                        <option value="online">Online</option>
+                        <option value="offline">Offline</option>
+                    </select>
+                    <select id="departmentFilter" onchange="loadPCs()">
+                        <option value="">All Departments</option>
+                    </select>
+                    <select id="limitFilter" onchange="loadPCs()">
+                        <option value="50">50 per page</option>
+                        <option value="100">100 per page</option>
+                        <option value="200">200 per page</option>
+                        <option value="500">500 per page</option>
+                    </select>
+                </div>
+
+                <!-- Bulk Actions -->
+                <div class="bulk-actions" id="bulkActions">
+                    <span id="selectedCount">0 selected</span>
+                    <button onclick="bulkAction('set_offline')">Mark Offline</button>
+                    <button onclick="bulkAction('delete')" style="background: var(--error); color: white;">Delete</button>
+                    <button onclick="clearSelection()">Clear Selection</button>
+                </div>
+
+                <!-- PCs Table -->
+                <div class="table-container">
+                    <table id="pcsTable">
+                        <thead>
+                            <tr>
+                                <th class="checkbox-cell"><input type="checkbox" id="selectAll" onchange="toggleSelectAll()"></th>
+                                <th>Hostname</th>
+                                <th>Status</th>
+                                <th>IP Address</th>
+                                <th>User</th>
+                                <th>Department</th>
+                                <th>Apps</th>
+                                <th>Memory</th>
+                                <th>Uptime</th>
+                                <th>Agent Version</th>
+                                <th>Installer</th>
+                                <th>Install Date</th>
+                                <th>Last Seen</th>
+                            </tr>
+                        </thead>
+                        <tbody id="pcsTableBody">
+                            <tr><td colspan="10" class="loading">Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                <div class="pagination" id="pagination"></div>
+            </div>
+
+            <!-- Alerts Tab -->
+            <div id="alerts-tab" class="tab-pane">
+                <div class="section-header">
+                    <h2>Security Alerts</h2>
+                    <div>
+                        <button class="btn-danger" onclick="clearAllAlerts()">Clear All</button>
+                        <button class="btn-refresh" onclick="loadAlerts()">Refresh</button>
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table id="alertsTable">
+                        <thead>
+                            <tr>
+                                <th>Time</th>
+                                <th>PC</th>
+                                <th>Severity</th>
+                                <th>Type</th>
+                                <th>Description</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="alertsTableBody">
+                            <tr><td colspan="6" class="loading">Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Software Inventory Tab -->
+            <div id="software-tab" class="tab-pane">
+                <div class="section-header">
+                    <h2>Software Inventory</h2>
+                    <div>
+                        <input type="text" id="softwareSearch" placeholder="Search software..." onkeyup="loadSoftware()" style="padding: 6px 12px; border: 1px solid var(--border); border-radius: 4px; margin-right: 8px;">
+                        <button class="btn-refresh" onclick="loadSoftware()">Refresh</button>
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table id="softwareTable">
+                        <thead>
+                            <tr>
+                                <th>Software Name</th>
+                                <th>Version</th>
+                                <th>Publisher</th>
+                                <th>Installs</th>
+                                <th>Installed On</th>
+                            </tr>
+                        </thead>
+                        <tbody id="softwareTableBody">
+                            <tr><td colspan="5" class="loading">Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- License Manager Tab -->
+            <div id="licenses-tab" class="tab-pane">
+                <div class="section-header">
+                    <h2>License Manager</h2>
+                    <button class="btn-refresh" onclick="loadLicenses()">Refresh</button>
+                </div>
+                <div class="table-container">
+                    <table id="licensesTable">
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Type</th>
+                                <th>Status</th>
+                                <th>Key (Partial)</th>
+                                <th>Expiry</th>
+                                <th>PC Hostname</th>
+                                <th>Department</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="licensesTableBody">
+                            <tr><td colspan="7" class="loading">Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Threats Tab -->
+            <div id="threats-tab" class="tab-pane">
+                <div class="section-header">
+                    <h2>Active Threats</h2>
+                    <button class="btn-refresh" onclick="loadThreats()">Refresh</button>
+                </div>
+                <div class="table-container">
+                    <table id="threatsTable">
+                        <thead>
+                            <tr>
+                                <th>Time</th>
+                                <th>PC</th>
+                                <th>Type</th>
+                                <th>Name</th>
+                                <th>Path</th>
+                                <th>Severity</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="threatsTableBody">
+                            <tr><td colspan="7" class="loading">Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- System Logs Tab -->
+            <div id="logs-tab" class="tab-pane">
+                <div class="section-header">
+                    <h2>Server System Logs</h2>
+                    <div>
+                        <button class="btn-action" onclick="copyLogsToClipboard()" style="background:var(--success); color:white;">Copy All Logs</button>
+                        <button class="btn-refresh" onclick="loadSystemLogs()">Refresh</button>
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table id="logsTable">
+                        <thead>
+                            <tr>
+                                <th>Time</th>
+                                <th>Level</th>
+                                <th>Type</th>
+                                <th>Message</th>
+                                <th>Metadata</th>
+                            </tr>
+                        </thead>
+                        <tbody id="logsTableBody">
+                            <tr><td colspan="5" class="loading">Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Deploy Tab -->
+            <div id="deploy-tab" class="tab-pane">
+                <div class="section-header">
+                    <h2>Deploy Agent</h2>
+                </div>
+                
+                <div class="install-info">
+                    <h3>Server Connection Details</h3>
+                    <p>Use these details to deploy the NexKhad agent to your PCs:</p>
+                    <code>Server URL: http://<span id="serverIP">loading...</span>:5000</code>
+                </div>
+                
+                <h3 class="section-title">Deployment Methods</h3>
+                
+                <div class="pc-grid" style="grid-template-columns: repeat(3, 1fr);">
+                    <div class="pc-card">
+                        <h3>Single PC</h3>
+                        <p class="pc-info">Copy agent folder to PC and run:</p>
+                        <code style="display:block;background:#1a1a1a;color:#10b981;padding:12px;border-radius:4px;margin-top:12px;font-size:12px;">Install-Single.bat</code>
+                    </div>
+                    
+                    <div class="pc-card">
+                        <h3>Batch Deploy</h3>
+                        <p class="pc-info">Deploy to multiple PCs via network:</p>
+                        <code style="display:block;background:#1a1a1a;color:#10b981;padding:12px;border-radius:4px;margin-top:12px;font-size:12px;">Deploy-Batch.ps1 -ServerURL "http://SERVER:5000" -PCListFile "pcs.txt"</code>
+                    </div>
+                    
+                    <div class="pc-card">
+                        <h3>Group Policy</h3>
+                        <p class="pc-info">Enterprise AD deployment:</p>
+                        <code style="display:block;background:#1a1a1a;color:#10b981;padding:12px;border-radius:4px;margin-top:12px;font-size:12px;">Deploy-GPO.ps1 -ServerURL "http://SERVER:5000"</code>
+                    </div>
+                </div>
+                
+                <h3 class="section-title">Remote Push (Network Discovery)</h3>
+                <div class="pc-card" style="margin-bottom: 24px;">
+                    <p style="margin-bottom: 16px; color: var(--text-secondary);">Automatically discover systems on the local network and deploy the agent remotely.</p>
+                    <div style="display: flex; gap: 12px; margin-bottom: 16px;">
+                        <button class="btn-primary" onclick="discoverNetwork()">Scan Local Network</button>
+                        <button class="btn-refresh" id="discoveryStatus" style="display:none; border:none; background:none; cursor:default;">Scanning...</button>
+                    </div>
+                    
+                    <div class="table-container" id="discoveryContainer" style="display:none; margin-bottom: 16px;">
+                        <table id="discoveryTable">
+                            <thead>
+                                <tr>
+                                    <th style="width: 40px;"><input type="checkbox" id="selectAllDiscovery" onchange="toggleSelectDiscovery()"></th>
+                                    <th>IP Address</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="discoveryTableBody">
+                                <!-- Discovery results -->
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div id="pushActions" style="display:none; border-top: 1px solid var(--border); padding-top: 16px;">
+                        <span id="pushCount" style="font-size: 13px; font-weight: 600; margin-right: 16px;">0 systems selected</span>
+                        <button class="btn-action" onclick="pushRemoteInstall()" style="background: var(--success); color: white;">Push Install Agent</button>
+                    </div>
+                </div>
+
+                <h3 class="section-title">Deployment Activity Monitor</h3>
+                <div class="pc-card" style="margin-bottom: 24px;">
+                    <p style="margin-bottom: 8px; font-size: 11px; color: var(--text-secondary);">Real-time installation status from the last 15 minutes.</p>
+                    <div id="deploymentActivity" style="font-size: 12px; max-height: 250px; overflow-y: auto; background: var(--lighter); padding: 12px; border-radius: 4px; font-family: monospace; line-height: 1.5;">
+                        <span style="color: #888;">No recent deployment events.</span>
+                    </div>
+                </div>
+
+                <h3 class="section-title">Agent Files</h3>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>File Name</th>
+                                <th>Description</th>
+                                <th>Usage</th>
+                                <th style="text-align: right;">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>NexKhadAgent.ps1</strong></td>
+                                <td>Main agent script</td>
+                                <td>Core agent - runs as Windows service</td>
+                                <td style="text-align: right;"><a href="/api/agent/download/NexKhadAgent.ps1" class="btn-action" style="background: var(--primary); color: white; text-decoration: none; padding: 4px 12px; font-size: 11px;">Download</a></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Install-Single.bat</strong></td>
+                                <td>Single PC installer</td>
+                                <td>Run as admin on target PC</td>
+                                <td style="text-align: right;"><a href="/api/agent/download/Install-Single.bat" class="btn-action" style="background: var(--primary); color: white; text-decoration: none; padding: 4px 12px; font-size: 11px;">Download</a></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Deploy-Batch.ps1</strong></td>
+                                <td>Network batch deployment</td>
+                                <td>Deploy to multiple PCs from admin PC</td>
+                                <td style="text-align: right;"><a href="/api/agent/download/Deploy-Batch.ps1" class="btn-action" style="background: var(--primary); color: white; text-decoration: none; padding: 4px 12px; font-size: 11px;">Download</a></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Deploy-GPO.ps1</strong></td>
+                                <td>Group Policy deployment</td>
+                                <td>Enterprise AD deployment via GPO</td>
+                                <td style="text-align: right;"><a href="/api/agent/download/Deploy-GPO.ps1" class="btn-action" style="background: var(--primary); color: white; text-decoration: none; padding: 4px 12px; font-size: 11px;">Download</a></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PC Detail Modal -->
+    <div class="modal" id="pcModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">PC Details</h3>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="detail-grid" id="pcDetails">
+                <!-- Filled dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit License Modal -->
+    <div id="editLicenseModal" class="modal">
+        <div class="modal-content" style="max-width: 500px;">
+            <div class="modal-header">
+                <h3>Edit License Details</h3>
+                <button class="modal-close" onclick="closeEditLicenseModal()">&times;</button>
+            </div>
+            <p id="editLicenseProduct" style="color: #666; margin-bottom: 20px;"></p>
+            
+            <input type="hidden" id="editLicenseId">
+            
+            <div style="margin-bottom: 15px;">
+                <label style="display:block; margin-bottom:5px; font-size:12px; font-weight:600;">License Key / Information</label>
+                <input type="text" id="editLicenseKey" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+            </div>
+            
+            <div style="margin-bottom: 15px;">
+                <label style="display:block; margin-bottom:5px; font-size:12px; font-weight:600;">Expiration Date</label>
+                <input type="date" id="editLicenseDate" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                <small style="color: #888;">Leave empty for 'Permanent'</small>
+            </div>
+            
+            <div style="text-align: right; margin-top: 20px;">
+                <button onclick="saveLicenseUpdate()" style="padding: 8px 16px; background: #000; color: #fff; border: none; border-radius: 4px; cursor: pointer;">Save Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app-enterprise.js"></script>
+</body>
+</html>

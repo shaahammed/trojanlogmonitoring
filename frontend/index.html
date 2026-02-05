@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="NexKhad - Enterprise PC Security Monitoring System">
+    <title>NexKhad | Security Monitor</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1>NEXKHAD</h1>
+                <p class="subtitle">Security Monitoring System</p>
+            </div>
+            <div class="header-info">
+                <div class="info-badge">
+                    <span class="label">User:</span>
+                    <span class="value" id="currentUser">Loading...</span>
+                </div>
+                <div class="info-badge">
+                    <span class="label">IP:</span>
+                    <span class="value" id="currentIP">Loading...</span>
+                </div>
+                <div class="info-badge alert-badge">
+                    <span class="label">Alerts:</span>
+                    <span class="value" id="alertCount">0</span>
+                </div>
+                <div class="info-badge">
+                    <span class="label">Connected:</span>
+                    <span class="value" id="connectedPCs">1</span>
+                </div>
+            </div>
+            <div class="header-status">
+                <span class="status-indicator" id="statusIndicator">PROTECTED</span>
+                <p class="last-update" id="lastUpdate">Updated: --</p>
+            </div>
+        </header>
+
+        <!-- System Banner -->
+        <div class="system-banner">
+            <div class="banner-item">
+                <span class="banner-label">Hostname:</span>
+                <span class="banner-value" id="systemHostname">Loading...</span>
+            </div>
+            <div class="banner-item">
+                <span class="banner-label">IP Addresses:</span>
+                <span class="banner-value" id="ipAddresses">Loading...</span>
+            </div>
+            <div class="banner-item">
+                <span class="banner-label">Uptime:</span>
+                <span class="banner-value" id="systemUptime">Loading...</span>
+            </div>
+        </div>
+
+        <!-- Dashboard Cards -->
+        <div class="dashboard-grid">
+            <div class="card">
+                <div class="card-content">
+                    <h3>Running Apps</h3>
+                    <p class="card-value" id="runningApps">0</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-content">
+                    <h3>Software</h3>
+                    <p class="card-value" id="installedSoftware">0</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-content">
+                    <h3>Licenses</h3>
+                    <p class="card-value" id="licenseStatus">--</p>
+                </div>
+            </div>
+
+            <div class="card" id="securityCard">
+                <div class="card-content">
+                    <h3>Security</h3>
+                    <p class="card-value" id="securityStatus">OK</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-content">
+                    <h3>Memory</h3>
+                    <p class="card-value" id="memoryInfo">0 GB</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-content">
+                    <h3>CPU Cores</h3>
+                    <p class="card-value" id="cpuCores">0</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab-btn active" onclick="showTab('apps', this)">Applications</button>
+            <button class="tab-btn" onclick="showTab('security', this)">Security Scan</button>
+            <button class="tab-btn" onclick="showTab('alerts', this)">Alerts</button>
+            <button class="tab-btn" onclick="showTab('pcs', this)">Network</button>
+            <button class="tab-btn" onclick="showTab('licenses', this)">Licenses</button>
+            <button class="tab-btn" onclick="showTab('software', this)">Software</button>
+            <button class="tab-btn" onclick="showTab('logs', this)">System Logs</button>
+        </div>
+
+        <!-- Tab Content -->
+        <div class="tab-content">
+            <!-- Apps Tab -->
+            <div id="apps-tab" class="tab-pane active">
+                <div class="section-header">
+                    <h2>Running Applications</h2>
+                    <button class="btn-refresh" onclick="loadApps()">Refresh</button>
+                </div>
+                <div class="table-container">
+                    <table id="appsTable">
+                        <thead>
+                            <tr>
+                                <th>PID</th>
+                                <th>Process Name</th>
+                                <th>Window Title</th>
+                                <th>Status</th>
+                                <th>CPU</th>
+                                <th>Memory (MB)</th>
+                                <th>Risk Level</th>
+                            </tr>
+                        </thead>
+                        <tbody id="appsTableBody">
+                            <tr><td colspan="7" class="loading">Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Security Tab -->
+            <div id="security-tab" class="tab-pane">
+                <div class="section-header">
+                    <h2>Security Scanner</h2>
+                    <div class="scan-controls">
+                        <span id="scanStatus" class="scan-status">Ready</span>
+                        <button class="btn-refresh btn-scan" onclick="loadSecurity()">Run Full Scan</button>
+                    </div>
+                </div>
+                
+                <!-- Security Stats -->
+                <div class="security-stats">
+                    <div class="stat-card stat-risk">
+                        <h3>Overall Risk</h3>
+                        <p class="stat-value"><span id="overallRisk" class="risk-badge risk-low">LOW</span></p>
+                    </div>
+                    <div class="stat-card stat-danger">
+                        <h3>Critical Threats</h3>
+                        <p class="stat-value" id="criticalCount">0</p>
+                    </div>
+                    <div class="stat-card stat-warning">
+                        <h3>Total Threats</h3>
+                        <p class="stat-value" id="threatCount">0</p>
+                    </div>
+                    <div class="stat-card stat-info">
+                        <h3>Suspicious Activity</h3>
+                        <p class="stat-value" id="suspiciousCount">0</p>
+                    </div>
+                </div>
+
+                <!-- Defender Status -->
+                <div class="defender-status-card">
+                    <h3>Windows Defender Status</h3>
+                    <p id="defenderStatus" class="defender-ok">Checking...</p>
+                </div>
+
+                <!-- Threats Table -->
+                <h3 class="section-title">Detected Threats</h3>
+                <div class="table-container">
+                    <table id="threatsTable">
+                        <thead>
+                            <tr>
+                                <th>Time</th>
+                                <th>Type</th>
+                                <th>Name</th>
+                                <th>Path</th>
+                                <th>Severity</th>
+                                <th>Pattern</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="threatsTableBody">
+                            <tr><td colspan="7" class="no-data">Scanning...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Suspicious Activity Table -->
+                <h3 class="section-title">Suspicious Activity Log</h3>
+                <div class="table-container">
+                    <table id="suspiciousTable">
+                        <thead>
+                            <tr>
+                                <th>Time</th>
+                                <th>Type</th>
+                                <th>Description</th>
+                                <th>Source</th>
+                                <th>Risk Level</th>
+                                <th>Count</th>
+                            </tr>
+                        </thead>
+                        <tbody id="suspiciousTableBody">
+                            <tr><td colspan="6" class="no-data">Scanning...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Recent Alerts -->
+                <h3 class="section-title">Recent Security Alerts</h3>
+                <div class="table-container">
+                    <table id="alertsTable">
+                        <thead>
+                            <tr>
+                                <th>Time</th>
+                                <th>Severity</th>
+                                <th>Type</th>
+                                <th>Description</th>
+                                <th>Recommendation</th>
+                            </tr>
+                        </thead>
+                        <tbody id="alertsTableBody">
+                            <tr><td colspan="5" class="no-data">No recent alerts</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Alerts Tab -->
+            <div id="alerts-tab" class="tab-pane">
+                <div class="section-header">
+                    <h2>Security Alerts</h2>
+                    <div>
+                        <button class="btn-danger" onclick="clearAlerts()">Clear All</button>
+                        <button class="btn-refresh" onclick="loadAlerts()">Refresh</button>
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table id="fullAlertsTable">
+                        <thead>
+                            <tr>
+                                <th>Timestamp</th>
+                                <th>Severity</th>
+                                <th>Type</th>
+                                <th>Description</th>
+                                <th>Source</th>
+                                <th>Recommendation</th>
+                            </tr>
+                        </thead>
+                        <tbody id="fullAlertsTableBody">
+                            <tr><td colspan="6" class="loading">Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Network/PCs Tab -->
+            <div id="pcs-tab" class="tab-pane">
+                <div class="section-header">
+                    <h2>Connected Systems</h2>
+                    <button class="btn-refresh" onclick="loadPCs()">Refresh</button>
+                </div>
+                <div class="pc-grid" id="pcGrid">
+                    <div class="pc-card current">
+                        <div class="pc-status online">Online</div>
+                        <h3 id="pcHostname">This System</h3>
+                        <div class="pc-info">
+                            <p><strong>IP Address:</strong> <span id="pcIP">Loading...</span></p>
+                            <p><strong>User:</strong> <span id="pcUser">Loading...</span></p>
+                            <p><strong>Active Apps:</strong> <span id="pcApps">0</span></p>
+                            <p><strong>Memory:</strong> <span id="pcMemory">0 GB</span></p>
+                        </div>
+                    </div>
+                </div>
+                <div class="install-info">
+                    <h3>Deploy Agent to Other Systems</h3>
+                    <p>To monitor additional systems, install the NexKhad agent and configure it to connect to this server:</p>
+                    <code>Server URL: http://<span id="serverIP">loading...</span>:5000</code>
+                </div>
+            </div>
+
+            <!-- Licenses Tab -->
+            <div id="licenses-tab" class="tab-pane">
+                <div class="section-header">
+                    <h2>License Information</h2>
+                    <button class="btn-refresh" onclick="loadLicenses()">Refresh</button>
+                </div>
+                <div class="table-container">
+                    <table id="licensesTable">
+                        <thead>
+                            <tr>
+                                <th>Product Name</th>
+                                <th>Status</th>
+                                <th>Expiry Date</th>
+                                <th>Days Remaining</th>
+                                <th>Alert Level</th>
+                            </tr>
+                        </thead>
+                        <tbody id="licensesTableBody">
+                            <tr><td colspan="5" class="loading">Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Software Tab -->
+            <div id="software-tab" class="tab-pane">
+                <div class="section-header">
+                    <h2>Installed Software</h2>
+                    <button class="btn-refresh" onclick="loadSoftware()">Refresh</button>
+                </div>
+                <div class="table-container">
+                    <table id="softwareTable">
+                        <thead>
+                            <tr>
+                                <th>Application Name</th>
+                                <th>Version</th>
+                                <th>Publisher</th>
+                            </tr>
+                        </thead>
+                        <tbody id="softwareTableBody">
+                            <tr><td colspan="3" class="loading">Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Logs Tab -->
+            <div id="logs-tab" class="tab-pane">
+                <div class="section-header">
+                    <h2>System Event Logs</h2>
+                    <div class="log-controls">
+                        <select id="logType" onchange="loadLogs()">
+                            <option value="System">System</option>
+                            <option value="Application">Application</option>
+                            <option value="Security">Security</option>
+                        </select>
+                        <button class="btn-refresh" onclick="loadLogs()">Refresh</button>
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table id="logsTable">
+                        <thead>
+                            <tr>
+                                <th>Timestamp</th>
+                                <th>Level</th>
+                                <th>Source</th>
+                                <th>Event ID</th>
+                                <th>Message</th>
+                            </tr>
+                        </thead>
+                        <tbody id="logsTableBody">
+                            <tr><td colspan="5" class="loading">Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
